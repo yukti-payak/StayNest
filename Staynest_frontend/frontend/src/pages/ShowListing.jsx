@@ -97,6 +97,24 @@ const ShowListing = () => {
     fetchBookedDates();
   }, [id]);
 
+  // Fullscreen image modal: close on Esc + lock page scroll while open
+  useEffect(() => {
+    if (!showGalleryModal) return;
+
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setShowGalleryModal(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [showGalleryModal]);
+
   // Price calculation
   const nights =
     checkIn && checkOut
@@ -287,6 +305,11 @@ const ShowListing = () => {
       ? listing.image
       : listing.image?.url || FALLBACK_IMAGE;
 
+  const handleImageError = (e) => {
+    e.currentTarget.onerror = null;
+    e.currentTarget.src = FALLBACK_IMAGE;
+  };
+
   const isOwner =
     user &&
     listing?.owner &&
@@ -361,25 +384,35 @@ const ShowListing = () => {
           )}
         </div>
 
-        {/* Hero image */}
+        {/* Hero image: whole photo visible (object-contain) over a blurred backdrop */}
         <button
           type="button"
           onClick={() => setShowGalleryModal(true)}
           aria-label="View photo full screen"
-          className="group relative block w-full h-[260px] sm:h-[380px] lg:h-[460px] rounded-3xl overflow-hidden bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2"
+          className="group relative block w-full h-[240px] sm:h-[340px] lg:h-[420px] rounded-3xl overflow-hidden bg-gray-100 border border-gray-200 cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2"
         >
+          {/* Blurred background fill */}
+          <img
+            src={imageUrl}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-60"
+            onError={handleImageError}
+          />
+          {/* Dim layer for contrast */}
+          <div className="absolute inset-0 bg-black/10" />
+
+          {/* Main image, fully visible */}
           <img
             src={imageUrl}
             alt={listing.title}
-            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-            onError={(e) => {
-              e.currentTarget.onerror = null;
-              e.currentTarget.src = FALLBACK_IMAGE;
-            }}
+            className="relative z-10 w-full h-full object-contain"
+            onError={handleImageError}
           />
-          <span className="absolute bottom-4 right-4 inline-flex items-center gap-1.5 bg-white/95 backdrop-blur px-3.5 py-2 rounded-full text-sm font-semibold text-gray-900 shadow-md">
+
+          <span className="absolute z-20 bottom-4 right-4 inline-flex items-center gap-1.5 bg-white/95 backdrop-blur px-3.5 py-2 rounded-full text-sm font-semibold text-gray-900 shadow-md group-hover:bg-white transition-colors">
             <Maximize2 className="w-4 h-4" />
-            View photo
+            View full photo
           </span>
         </button>
 
@@ -695,20 +728,20 @@ const ShowListing = () => {
         </div>
       </main>
 
-    
-
-      {/* Fullscreen image modal */}
+      {/* Fullscreen image modal: full photo, fitted to the screen */}
       {showGalleryModal && (
         <div
-          className="fixed inset-0 bg-black/90 z-[60] flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black/95 z-[60] flex items-center justify-center p-4 sm:p-8"
           onClick={() => setShowGalleryModal(false)}
           role="dialog"
           aria-modal="true"
+          aria-label={`${listing.title} photo`}
         >
           <button
+            type="button"
             onClick={() => setShowGalleryModal(false)}
             aria-label="Close"
-            className="absolute top-5 right-5 text-white hover:bg-white/20 p-2.5 bg-white/10 rounded-full cursor-pointer transition-colors"
+            className="absolute top-5 right-5 z-10 text-white hover:bg-white/25 p-2.5 bg-white/10 rounded-full cursor-pointer transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -716,7 +749,8 @@ const ShowListing = () => {
             src={imageUrl}
             alt={listing.title}
             onClick={(e) => e.stopPropagation()}
-            className="max-w-full max-h-[88vh] object-contain rounded-xl"
+            onError={handleImageError}
+            className="max-w-full max-h-full w-auto h-auto object-contain rounded-xl shadow-2xl"
           />
         </div>
       )}

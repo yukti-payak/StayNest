@@ -344,8 +344,6 @@ const NewListing = () => {
           </aside>
         </div>
       </main>
-
-      <Footer />
     </div>
   );
 };
