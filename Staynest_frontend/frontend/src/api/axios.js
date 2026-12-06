@@ -1,14 +1,14 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "http://localhost:8080/api",
+  baseURL: `${import.meta.env.VITE_BACKEND_URL}/api`,
   withCredentials: true,
 });
 
 API.interceptors.request.use(
   (config) => {
     let token = localStorage.getItem("token");
-
+``
     if (!token) {
       try {
         const user = JSON.parse(localStorage.getItem("user") || "{}");
