@@ -19,9 +19,13 @@ connectDB();
 
 // 2. Allow credentials and point to your frontend domain/port
 app.use(cors({
-  origin: "http://localhost:5173", // Replace with your frontend URL
+  origin: [
+    "http://localhost:5173",
+    "https://stay-nest-flax.vercel.app"
+  ],
   credentials: true
 }));
+
 
 app.use(cookieParser()); // 3. Add cookie-parser middleware
 app.use(express.json());
