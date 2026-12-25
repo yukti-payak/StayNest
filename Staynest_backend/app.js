@@ -21,7 +21,7 @@ connectDB();
 app.use(cors({
   origin: [
     "http://localhost:5173",
-    "https://stay-nest-flax.vercel.app"
+    "https://stay-nest-web.vercel.app/"
   ],
   credentials: true
 }));
