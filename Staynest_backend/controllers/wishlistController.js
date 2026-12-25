@@ -1,4 +1,3 @@
-// controllers/wishlistController.js
 import User from "../models/User.js";
 
 export const toggleWishlist = async (req, res) => {
@@ -11,18 +10,15 @@ export const toggleWishlist = async (req, res) => {
       return res.status(404).json({ success: false, message: "User not found" });
     }
 
-    // Convert ObjectId to String for accurate comparison
     const exists = user.wishlist.some(
       (id) => id.toString() === listingId.toString()
     );
 
     if (exists) {
-      // Remove listing if already present
       user.wishlist = user.wishlist.filter(
         (id) => id.toString() !== listingId.toString()
       );
     } else {
-      // Add listing if not present
       user.wishlist.push(listingId);
     }
 

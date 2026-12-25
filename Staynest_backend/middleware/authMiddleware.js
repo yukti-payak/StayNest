@@ -5,7 +5,6 @@ export const protect = async (req, res, next) => {
   try {
     let token = req.cookies?.jwt;
 
-    // Check Authorization header if cookie is missing
     if (!token && req.headers.authorization?.startsWith("Bearer")) {
       token = req.headers.authorization.split(" ")[1];
     }

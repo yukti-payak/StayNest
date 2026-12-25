@@ -1,6 +1,6 @@
 import express from "express";
 import { askCoHost } from "../controllers/coHostController.js";
-import { protect } from "../middleware/authMiddleware.js"; // Adjust middleware name as needed
+import { protect } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 

@@ -19,7 +19,6 @@ const socials = [
   },
 ];
 
-// Plain, non-clickable highlights (no duplicates of navbar links)
 const highlights = [
   {
     icon: ShieldCheck,
@@ -43,7 +42,6 @@ const Footer = () => {
     <footer className="relative z-10 mt-auto border-t border-gray-200 bg-gradient-to-b from-gray-50 to-white text-sm text-gray-600">
       <div className="mx-auto max-w-7xl px-4 pb-8 pt-12 sm:px-6 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-[1.1fr_1.9fr] lg:gap-16">
-          {/* Brand */}
           <div className="space-y-5">
             <div className="inline-flex items-center gap-2.5">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-500 text-white shadow-md shadow-rose-200">
@@ -68,7 +66,6 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* Highlights */}
           <div className="grid gap-8 sm:grid-cols-3">
             {highlights.map(({ icon: Icon, title, text }) => (
               <div key={title} className="flex gap-3.5 sm:flex-col sm:gap-4">
@@ -84,7 +81,6 @@ const Footer = () => {
           </div>
         </div>
 
-        {/* Bottom bar */}
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-gray-200 pt-6 text-xs text-gray-500 sm:flex-row">
           <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
             <span className="font-semibold text-gray-800">StayNest, Inc.</span>

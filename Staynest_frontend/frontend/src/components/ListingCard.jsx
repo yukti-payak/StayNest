@@ -17,7 +17,6 @@ const getToken = () => {
   }
 };
 
-// Trims stray spaces ("Udaipur , India") and avoids "Costa Rica, Costa Rica"
 const formatPlace = (location, country) => {
   const city = location?.trim();
   const nation = country?.trim();
@@ -32,7 +31,6 @@ const ListingCard = ({ listing, initialWishlisted = false }) => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  // Stay in sync if the wishlist loads after the card renders
   useEffect(() => setIsWishlisted(initialWishlisted), [initialWishlisted]);
 
   const handleWishlistToggle = async () => {
@@ -41,7 +39,6 @@ const ListingCard = ({ listing, initialWishlisted = false }) => {
       return;
     }
 
-    // Optimistic update, rolled back on failure
     setLoading(true);
     setIsWishlisted((prev) => !prev);
     try {
@@ -99,7 +96,6 @@ const ListingCard = ({ listing, initialWishlisted = false }) => {
           title={listing.title}
           className="line-clamp-2 text-base font-semibold leading-snug text-gray-900"
         >
-          {/* The stretched ::after makes the whole card clickable */}
           <Link
             to={`/listings/${listing._id}`}
             className="focus:outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-rose-500"

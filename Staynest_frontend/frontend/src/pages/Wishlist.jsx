@@ -11,7 +11,6 @@ const Wishlist = () => {
     const fetchWishlist = async () => {
       try {
         const res = await API.get("/wishlist");
-        // Safe extraction covering various backend response shapes
         const items = res.data.data || res.data.wishlist || res.data || [];
         setWishlistItems(Array.isArray(items) ? items : []);
       } catch (err) {

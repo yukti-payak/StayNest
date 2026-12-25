@@ -42,7 +42,6 @@ const NewListing = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Free the preview URL when it changes / on unmount
   useEffect(() => {
     return () => {
       if (imagePreview) URL.revokeObjectURL(imagePreview);

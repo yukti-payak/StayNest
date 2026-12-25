@@ -4,7 +4,6 @@ import Booking from "../models/Booking.js";
 
 const geocodingClient = mbxGeocoding({ accessToken: process.env.MAP_TOKEN });
 
-// Route requests through Groq Cloud's OpenAI-compatible API
 const openai = new OpenAI({
   apiKey: process.env.GROQ_API_KEY,
   baseURL: "https://api.groq.com/openai/v1",
@@ -15,16 +14,15 @@ export const askCoHost = async (req, res) => {
     const { bookingId, question } = req.body;
     const userId = req.user._id;
 
-    // 1. Verify guest booking ownership and retrieve listing details
+   
     const booking = await Booking.findById(bookingId).populate("listing");
     if (!booking || booking.user.toString() !== userId.toString()) {
       return res.status(403).json({ message: "Access denied. Valid booking required." });
     }
 
     const listing = booking.listing;
-    const coordinates = listing.geometry?.coordinates || [77.209, 28.6139]; // [lng, lat]
+    const coordinates = listing.geometry?.coordinates || [77.209, 28.6139];
 
-    // 2. Perform spatial search on Mapbox Geocoding API centered around property
     let mapboxMarkers = [];
     let mapboxPlacesText = "";
 
@@ -52,7 +50,6 @@ export const askCoHost = async (req, res) => {
       console.error("Mapbox Geocoding lookup error:", err.message);
     }
 
-    // 3. Construct Retrieval-Augmented Generation (RAG) Context
     const promptContext = `
       Property Title: ${listing.title}
       Address: ${listing.location}, ${listing.country}
@@ -70,7 +67,6 @@ export const askCoHost = async (req, res) => {
       ${mapboxPlacesText || "No specific nearby points of interest returned."}
     `;
 
-    // 4. Send query to Groq Llama 3 model
     const completion = await openai.chat.completions.create({
       model: "llama-3.3-70b-versatile",
       messages: [

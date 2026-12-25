@@ -66,7 +66,6 @@ const Home = () => {
       <Navbar />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        {/* Category Filter Bar */}
         <div className="flex items-center gap-8 overflow-x-auto pb-4 mb-6 scrollbar-none border-b border-gray-200">
           {categories.map((cat) => {
             const Icon = cat.icon;
@@ -88,21 +87,18 @@ const Home = () => {
           })}
         </div>
 
-        {/* Loading State */}
         {loading && (
           <div className="text-center py-16 text-gray-500 font-medium">
             Loading listings...
           </div>
         )}
 
-        {/* Error State */}
         {error && (
           <div className="bg-red-50 text-red-600 p-4 rounded-xl text-center mb-6 border border-red-200">
             {error}
           </div>
         )}
 
-        {/* Empty State */}
         {!loading && !error && listings.length === 0 && (
           <div className="text-center py-16">
             <h3 className="text-lg font-bold text-gray-800">No listings found</h3>
@@ -112,7 +108,6 @@ const Home = () => {
           </div>
         )}
 
-        {/* Grid Display */}
         {!loading && !error && listings.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {listings.map((listing) => (

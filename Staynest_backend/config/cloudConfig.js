@@ -2,7 +2,6 @@ import { v2 as cloudinary } from 'cloudinary';
 import { CloudinaryStorage } from 'multer-storage-cloudinary';
 import dotenv from 'dotenv';
 
-// Ensure .env is read BEFORE configuring Cloudinary
 dotenv.config();
 
 cloudinary.config({

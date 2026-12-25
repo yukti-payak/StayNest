@@ -14,7 +14,6 @@ import MyBookings from "./pages/MyBooking.jsx";
 function App() {
   return (
     <div className="flex flex-col min-h-screen">
-      {/* Main content takes up available vertical space */}
       <div className="flex-grow">
         <Routes>
           <Route path="/" element={<Home />} />
@@ -24,14 +23,12 @@ function App() {
           <Route path="/wishlist" element={<Wishlist />} />
           <Route path="/my-bookings" element={<MyBookings />} />
 
-          {/* Auth Routes */}
           <Route path="/booking/success" element={<BookingSuccess />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
         </Routes>
       </div>
 
-      {/* Footer rendered at the bottom of all pages */}
       <Footer />
     </div>
   );

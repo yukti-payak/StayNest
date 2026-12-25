@@ -15,7 +15,6 @@ const CoHostWidget = ({ bookingId }) => {
   const mapRef = useRef(null);
   const markersRef = useRef([]);
 
-  // Initialize Mapbox Map instance
   useEffect(() => {
     if (!mapContainerRef.current) return;
 
@@ -29,7 +28,6 @@ const CoHostWidget = ({ bookingId }) => {
     return () => mapRef.current?.remove();
   }, []);
 
-  // Browser Text-to-Speech Output
   const speakText = (text) => {
     if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
@@ -39,7 +37,6 @@ const CoHostWidget = ({ bookingId }) => {
     }
   };
 
-  // Browser Speech-to-Text Input
   const toggleVoiceInput = () => {
     const SpeechRecognition =
       window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -71,11 +68,9 @@ const CoHostWidget = ({ bookingId }) => {
     }
   };
 
-  // Plot dynamic Mapbox pins returned by backend API
   const plotMarkersOnMap = (markers, propertyCoords) => {
     if (!mapRef.current) return;
 
-    // Clear previous markers
     markersRef.current.forEach((marker) => marker.remove());
     markersRef.current = [];
 
@@ -144,7 +139,6 @@ const CoHostWidget = ({ bookingId }) => {
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 h-[550px] border rounded-2xl p-4 bg-white shadow-sm">
-      {/* Chat Column */}
       <div className="flex flex-col h-full border rounded-xl p-3 bg-slate-50">
         <div className="flex items-center gap-2 pb-2 mb-2 border-b">
           <Bot className="text-blue-600 w-5 h-5" />
@@ -201,7 +195,6 @@ const CoHostWidget = ({ bookingId }) => {
         </div>
       </div>
 
-      {/* Interactive Map Column */}
       <div className="relative w-full h-full rounded-xl overflow-hidden border">
         <div ref={mapContainerRef} className="w-full h-full" />
       </div>

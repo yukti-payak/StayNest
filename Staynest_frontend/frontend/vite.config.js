@@ -9,7 +9,7 @@ export default defineConfig({
   ],
   server: {
     port: 5173,
-    host: true, // Listens on all local IP addresses
+    host: true,
     hmr: {
       protocol: 'ws',
       host: 'localhost',

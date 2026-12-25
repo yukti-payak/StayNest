@@ -66,7 +66,7 @@ export const createCheckoutSession = async (req, res) => {
     const nights = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
     const totalPrice = listing.price * nights;
 
-    // 2. Stripe image URL validation: fallback if image URL is local or missing
+    
     const imageUrl =
       listing.image?.url && listing.image.url.startsWith("http")
         ? listing.image.url

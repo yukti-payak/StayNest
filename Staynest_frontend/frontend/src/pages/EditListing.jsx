@@ -22,7 +22,6 @@ const EditListing = () => {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
-  // Fetch current listing data to populate form inputs
   useEffect(() => {
     const fetchListing = async () => {
       try {

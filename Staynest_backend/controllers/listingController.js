@@ -5,21 +5,20 @@ import redis from "../config/redis.js";
 const mapToken = process.env.MAP_TOKEN;
 const geocodingClient = mbxGeocoding({ accessToken: mapToken });
 
-// 1. Get All Listings (with Category & Search Support)
-// 1. Get All Listings (with Category & Multi-Field Search Support)
+
 export const getAllListings = async (req, res) => {
   try {
     const { category, title, query, search } = req.query;
 
-    // Standardize the search term coming from frontend (supports ?query=, ?search=, or ?title=)
+    
     const searchTerm = (query || search || title || "").trim();
 
-    // 1. Generate a dynamic cache key based on category and search query
+
     const categoryKey = category || "all";
     const searchQueryKey = searchTerm ? searchTerm.toLowerCase().replace(/\s+/g, "-") : "all";
     const cacheKey = `listings:cat:${categoryKey}:search:${searchQueryKey}`;
 
-    // 2. Check if cached data exists in Redis
+  
     const cachedListings = await redis.get(cacheKey);
 
     if (cachedListings) {
@@ -29,15 +28,15 @@ export const getAllListings = async (req, res) => {
 
     console.log(`🐢 Cache Miss: Fetching from MongoDB (${cacheKey})`);
 
-    // 3. Query MongoDB
+    
     let filter = {};
 
-    // Filter by Category if provided and not "All"
+
     if (category && category !== "All") {
       filter.category = category;
     }
 
-    // Filter by Search Query across title, description, location, and country
+    
     if (searchTerm !== "") {
       const regex = new RegExp(searchTerm, "i");
       filter.$or = [
@@ -59,7 +58,6 @@ export const getAllListings = async (req, res) => {
       data: listings,
     };
 
-    // 4. Save result in Redis with a 1-hour Time-To-Live (3600 seconds)
     await redis.set(cacheKey, JSON.stringify(responseData), "EX", 3600);
 
     return res.status(200).json(responseData);
@@ -72,40 +70,6 @@ export const getAllListings = async (req, res) => {
 };
 
 
-// export const getListingById = async (req, res) => {
-//   try {
-//     const { id } = req.params;
-// console.log(id)
-//     const listing = await Listing.findById(id)
-//     console.log(listing)
-//       .populate("owner", "name email")
-//       .populate({
-//         path: "reviews",
-//         populate: {
-//           path: "author",
-//           select: "name",
-//         },
-//       });
-
-//     if (!listing) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "Listing not found",
-//       });
-//     }
-
-//     return res.status(200).json({
-//       success: true,
-//       data: listing,
-//     });
-//   } catch (error) {
-//     return res.status(500).json({
-//       success: false,
-//       message: error.message,
-//     });
-//   }
-// };
-// 2. Get Single Listing by ID
 export const getListingById = async (req, res) => {
   try {
     const { id } = req.params;
@@ -141,7 +105,7 @@ export const getListingById = async (req, res) => {
     });
   }
 };
-// 3. Create New Listing (with Mapbox Geocoding)
+
 export const createListing = async (req, res) => {
   try {
     if (!req.user) {
@@ -154,7 +118,7 @@ export const createListing = async (req, res) => {
     const bodyData = req.body.listing || req.body;
     const { title, description, price, location, country, category } = bodyData;
 
-    // Fetch coordinates from Mapbox Geocoding API based on location string
+ 
     const geoResponse = await geocodingClient
       .forwardGeocode({
         query: `${location}, ${country}`,
@@ -187,8 +151,6 @@ export const createListing = async (req, res) => {
 
     await listing.save();
 
-    // 5. Invalidate Cached Listings
-    // When a new listing is created, clear all listing caches so users get fresh data
     const keys = await redis.keys("listings:*");
     if (keys.length > 0) {
       await redis.del(keys);
@@ -208,7 +170,6 @@ export const createListing = async (req, res) => {
   }
 };
 
-// 4. Update Listing (with Mapbox Geocoding on location update)
 export const updateListing = async (req, res) => {
   try {
     const { id } = req.params;
@@ -225,7 +186,7 @@ export const updateListing = async (req, res) => {
     const bodyData = req.body.listing || req.body;
     const { title, description, price, location, country, category } = bodyData;
 
-    // Re-geocode coordinates if location/country changed
+    
     if (
       (location && location !== listing.location) ||
       (country && country !== listing.country)
@@ -271,7 +232,6 @@ export const updateListing = async (req, res) => {
   }
 };
 
-// 5. Delete Listing
 export const deleteListing = async (req, res) => {
   try {
     const { id } = req.params;

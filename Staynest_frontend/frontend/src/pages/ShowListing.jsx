@@ -46,14 +46,12 @@ const ShowListing = () => {
   const [deleting, setDeleting] = useState(false);
   const [showGalleryModal, setShowGalleryModal] = useState(false);
 
-  // Booking state
   const [checkIn, setCheckIn] = useState(null);
   const [checkOut, setCheckOut] = useState(null);
   const [bookedIntervals, setBookedIntervals] = useState([]);
   const [bookingLoading, setBookingLoading] = useState(false);
   const [bookingMessage, setBookingMessage] = useState("");
 
-  // Review form state
   const [rating, setRating] = useState(5);
   const [hoverRating, setHoverRating] = useState(0);
   const [comment, setComment] = useState("");
@@ -94,7 +92,6 @@ const ShowListing = () => {
     fetchBookedDates();
   }, [id]);
 
-  // Fullscreen image: close on Esc and lock page scroll while open
   useEffect(() => {
     if (!showGalleryModal) return;
     const onKeyDown = (e) => {
@@ -109,7 +106,6 @@ const ShowListing = () => {
     };
   }, [showGalleryModal]);
 
-  // Price calculation
   const nights =
     checkIn && checkOut
       ? Math.ceil((checkOut - checkIn) / (1000 * 60 * 60 * 24))
@@ -150,7 +146,6 @@ const ShowListing = () => {
     }
   };
 
-  // Map
   useEffect(() => {
     if (!listing || !mapContainerRef.current) return;
 
@@ -237,7 +232,6 @@ const ShowListing = () => {
     }
   };
 
-  /* ---------- Loading ---------- */
   if (loading) {
     return (
       <div className="min-h-screen bg-white flex flex-col">
@@ -251,7 +245,6 @@ const ShowListing = () => {
     );
   }
 
-  /* ---------- Error ---------- */
   if (error || !listing) {
     return (
       <div className="min-h-screen flex flex-col bg-white">
@@ -296,7 +289,6 @@ const ShowListing = () => {
     .filter((v, i, a) => i === 0 || v.trim().toLowerCase() !== a[0].trim().toLowerCase())
     .join(", ");
 
-  // While picking check-out, stop the range from crossing an existing booking
   const nextBooked =
     checkIn && !checkOut
       ? bookedIntervals.map((b) => b.start).filter((d) => d > checkIn).sort((a, b) => a - b)[0]
@@ -332,7 +324,6 @@ const ShowListing = () => {
       <Navbar />
 
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
-        {/* Title */}
         <header className="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div className="min-w-0">
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight break-words">
@@ -366,7 +357,6 @@ const ShowListing = () => {
           )}
         </header>
 
-        {/* Photo */}
         <button
           type="button"
           onClick={() => setShowGalleryModal(true)}
@@ -381,7 +371,6 @@ const ShowListing = () => {
         </button>
 
         <div className="mt-6 lg:mt-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-8 lg:gap-12 items-start">
-          {/* Details */}
           <div className="min-w-0 divide-y divide-gray-200">
             <section className="pb-6 flex items-center gap-4">
               <div className={`${avatar} w-12 h-12 text-lg`}>{ownerName.charAt(0).toUpperCase()}</div>
@@ -475,7 +464,6 @@ const ShowListing = () => {
             </section>
           </div>
 
-          {/* Booking: above details on mobile, sticky sidebar on desktop */}
           <aside className="order-first lg:order-none w-full max-w-md mx-auto lg:max-w-none lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
             <div className="border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-lg shadow-gray-200/50">
               <p className="mb-4">

@@ -26,7 +26,6 @@ const getStoredUser = () => {
   }
 };
 
-/* Top-bar links (visible from md and up) */
 const topLink = ({ isActive }) =>
   `flex items-center gap-2 px-3 py-2.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
     isActive
@@ -34,7 +33,6 @@ const topLink = ({ isActive }) =>
       : "text-gray-800 hover:bg-gray-100"
   }`;
 
-/* Dropdown menu rows */
 const menuRow =
   "flex items-center gap-3 w-full px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors text-left";
 
@@ -51,17 +49,14 @@ const Navbar = () => {
   const user = getStoredUser();
   const initial = user?.name?.trim()?.charAt(0)?.toUpperCase() || "U";
 
-  // Keep input in sync with the URL
   useEffect(() => {
     setSearchTerm(searchParams.get("query") || "");
   }, [searchParams]);
 
-  // Close the menu whenever the route changes
   useEffect(() => {
     setIsMenuOpen(false);
   }, [location.pathname]);
 
-  // Subtle shadow once the page scrolls
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 4);
     onScroll();
@@ -69,7 +64,6 @@ const Navbar = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Close on outside click / Escape
   useEffect(() => {
     const onClick = (e) => {
       if (menuRef.current && !menuRef.current.contains(e.target)) {
@@ -116,7 +110,6 @@ const Navbar = () => {
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-2 md:py-0 md:h-20 flex flex-wrap md:flex-nowrap items-center justify-between gap-x-4 gap-y-2">
-        {/* ───────── Logo ───────── */}
         <Link
           to="/"
           aria-label="StayNest home"
@@ -129,9 +122,6 @@ const Navbar = () => {
           />
         </Link>
 
-        {/* ───────── Search ─────────
-            Mobile: drops to its own full-width row.
-            md+: sits in the middle of the bar. */}
         <form
           onSubmit={handleSearch}
           role="search"
@@ -168,9 +158,7 @@ const Navbar = () => {
           </div>
         </form>
 
-        {/* ───────── Right side ───────── */}
         <div className="flex items-center gap-1 shrink-0">
-          {/* Quick links: icon-only on md, with labels from lg */}
           <nav className="hidden md:flex items-center gap-1" aria-label="Primary">
             <NavLink
               to="/listings/new"
@@ -193,7 +181,6 @@ const Navbar = () => {
             </NavLink>
           </nav>
 
-          {/* Menu pill (hamburger + avatar) */}
           <div className="relative ml-1" ref={menuRef}>
             <button
               type="button"
@@ -249,8 +236,6 @@ const Navbar = () => {
                   </>
                 )}
 
-                {/* These two already live in the top bar from md up,
-                    so they only appear in the dropdown on mobile. */}
                 <div className="md:hidden border-t border-gray-100 mt-1 pt-1">
                   <Link to="/listings/new" role="menuitem" className={menuRow}>
                     <Plus className="w-4 h-4 text-gray-500" />

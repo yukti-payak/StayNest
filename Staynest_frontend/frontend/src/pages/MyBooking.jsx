@@ -27,7 +27,6 @@ const MyBookings = () => {
       <Navbar />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-        {/* Header Title Section */}
         <div className="mb-8 border-b border-slate-200 pb-5">
           <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 flex items-center gap-3">
             <Calendar className="w-7 h-7 text-rose-500" />
@@ -38,7 +37,6 @@ const MyBookings = () => {
           </p>
         </div>
 
-        {/* Loading State */}
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[1, 2, 3].map((n) => (
@@ -55,7 +53,6 @@ const MyBookings = () => {
             ))}
           </div>
         ) : bookings.length === 0 ? (
-          /* Empty State */
           <div className="bg-white border border-slate-200 rounded-3xl p-8 sm:p-12 text-center max-w-lg mx-auto shadow-sm my-10">
             <div className="w-16 h-16 bg-rose-50 text-rose-500 rounded-full flex items-center justify-center mx-auto mb-4">
               <Building2 className="w-8 h-8" />
@@ -75,7 +72,6 @@ const MyBookings = () => {
             </Link>
           </div>
         ) : (
-          /* Bookings Grid */
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {bookings.map((booking) => {
               const listing = booking.listing;
@@ -89,7 +85,6 @@ const MyBookings = () => {
                   className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
                 >
                   <div>
-                    {/* Image & Status Tag */}
                     <div className="relative h-48 w-full overflow-hidden bg-slate-100">
                       <img
                         src={imageUrl}
@@ -102,13 +97,11 @@ const MyBookings = () => {
                       </div>
                     </div>
 
-                    {/* Content Section */}
                     <div className="p-5">
                       <h3 className="font-bold text-lg text-slate-900 line-clamp-1 mb-1">
                         {listing?.title || "Reserved Property"}
                       </h3>
 
-                      {/* Location */}
                       {(listing?.location || listing?.country) && (
                         <p className="text-xs text-slate-500 flex items-center gap-1 mb-4">
                           <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
@@ -120,7 +113,6 @@ const MyBookings = () => {
                         </p>
                       )}
 
-                      {/* Date Range Card */}
                       <div className="bg-slate-50 border border-slate-100 rounded-xl p-3 flex justify-between items-center text-xs text-slate-700">
                         <div>
                           <p className="text-[10px] uppercase tracking-wider font-semibold text-slate-400">
@@ -151,7 +143,6 @@ const MyBookings = () => {
                     </div>
                   </div>
 
-                  {/* Footer Price & Action */}
                   <div className="px-5 pb-5 pt-2 border-t border-slate-100 flex items-center justify-between mt-auto">
                     <div>
                       <p className="text-[10px] uppercase tracking-wider font-semibold text-slate-400">

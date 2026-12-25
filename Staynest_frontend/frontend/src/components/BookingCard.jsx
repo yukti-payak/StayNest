@@ -11,7 +11,6 @@ const BookingCard = ({ listing }) => {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
-  // Fetch already booked dates from backend to disable them in calendar
   useEffect(() => {
     if (!listing?._id) return;
 
@@ -31,7 +30,6 @@ const BookingCard = ({ listing }) => {
     fetchBookedDates();
   }, [listing?._id]);
 
-  // Price calculations
   const nights =
     checkIn && checkOut
       ? Math.ceil((checkOut - checkIn) / (1000 * 60 * 60 * 24))
@@ -78,7 +76,6 @@ const BookingCard = ({ listing }) => {
 
   return (
     <div className="border border-slate-200 rounded-3xl p-6 shadow-xl bg-white space-y-5 max-w-sm w-full">
-      {/* Header Price Section */}
       <div className="flex justify-between items-baseline">
         <div>
           <span className="text-2xl font-black text-slate-900">
@@ -95,10 +92,8 @@ const BookingCard = ({ listing }) => {
         </div>
       )}
 
-      {/* Modern Date Selection Grid */}
       <div className="border border-slate-300 rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-rose-500 focus-within:border-transparent transition-all bg-slate-50 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
         <div className="grid grid-cols-2 divide-x divide-slate-200">
-          {/* Check-In Field */}
           <div className="p-3 hover:bg-slate-100/80 transition-colors cursor-pointer">
             <label className="block text-[10px] font-bold uppercase tracking-wider text-rose-500 flex items-center gap-1 mb-0.5">
               <Calendar className="w-3 h-3 text-rose-500" />
@@ -122,7 +117,6 @@ const BookingCard = ({ listing }) => {
             />
           </div>
 
-          {/* Check-Out Field */}
           <div className="p-3 hover:bg-slate-100/80 transition-colors cursor-pointer">
             <label className="block text-[10px] font-bold uppercase tracking-wider text-rose-500 flex items-center gap-1 mb-0.5">
               <Calendar className="w-3 h-3 text-rose-500" />
@@ -143,7 +137,6 @@ const BookingCard = ({ listing }) => {
         </div>
       </div>
 
-      {/* Price Breakdown */}
       {nights > 0 && (
         <div className="space-y-2 text-xs border-t border-slate-100 pt-3">
           <div className="flex justify-between text-slate-600">
@@ -172,7 +165,6 @@ const BookingCard = ({ listing }) => {
         </div>
       )}
 
-      {/* Action Button */}
       <button
         disabled={loading}
         onClick={handleCheckout}
