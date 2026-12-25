@@ -115,7 +115,7 @@ const Navbar = () => {
         scrolled ? "border-gray-200 shadow-sm" : "border-gray-200/70"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-3 md:py-0 md:h-20 flex flex-wrap md:flex-nowrap items-center justify-between gap-x-4 gap-y-3">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-2 md:py-0 md:h-20 flex flex-wrap md:flex-nowrap items-center justify-between gap-x-4 gap-y-2">
         {/* ───────── Logo ───────── */}
         <Link
           to="/"
@@ -125,7 +125,7 @@ const Navbar = () => {
           <img
             src="/logo.png"
             alt="StayNest"
-            className="h-9 sm:h-10 w-auto object-contain max-w-[150px] sm:max-w-[190px]"
+            className="h-12 md:h-16 w-auto max-w-[180px] sm:max-w-[240px] object-contain object-left"
           />
         </Link>
 

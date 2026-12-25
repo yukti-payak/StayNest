@@ -3,14 +3,27 @@ import { useNavigate } from "react-router-dom";
 import { ImagePlus, MapPin, X, AlertCircle } from "lucide-react";
 import API from "../api/axios";
 import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
 
 const inputClass =
-  "w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm text-gray-900 placeholder:text-gray-400 bg-white transition focus:outline-none focus:ring-4 focus:ring-rose-100 focus:border-rose-400";
+  "w-full min-w-0 px-4 py-3 border border-gray-300 rounded-xl text-base sm:text-sm text-gray-900 placeholder:text-gray-400 bg-white transition focus:outline-none focus:ring-4 focus:ring-rose-100 focus:border-rose-400";
 
 const labelClass = "block text-sm font-semibold mb-1.5 text-gray-800";
 
+const cardClass = "bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 lg:p-7 shadow-sm";
+
 const MAX_DESC = 500;
+
+const SectionTitle = ({ number, title, hint }) => (
+  <div className="flex items-start gap-3 mb-5">
+    <span className="shrink-0 w-8 h-8 rounded-full bg-rose-50 text-rose-600 text-sm font-bold flex items-center justify-center">
+      {number}
+    </span>
+    <div>
+      <h2 className="text-lg font-bold leading-8">{title}</h2>
+      <p className="text-sm text-gray-500">{hint}</p>
+    </div>
+  </div>
+);
 
 const NewListing = () => {
   const navigate = useNavigate();
@@ -53,8 +66,6 @@ const NewListing = () => {
     setImagePreview(URL.createObjectURL(file));
   };
 
-  const handleFileChange = (e) => setFile(e.target.files[0]);
-
   const handleDrop = (e) => {
     e.preventDefault();
     setDragging(false);
@@ -92,135 +103,86 @@ const NewListing = () => {
     }
   };
 
-  const previewPlace = [formData.location, formData.country]
-    .filter(Boolean)
-    .join(", ");
+  const previewPlace = [formData.location, formData.country].filter(Boolean).join(", ");
+
+  const field = (name, label, props) => (
+    <div>
+      <label htmlFor={name} className={labelClass}>{label}</label>
+      <input
+        id={name}
+        name={name}
+        required
+        value={formData[name]}
+        onChange={handleChange}
+        className={inputClass}
+        {...props}
+      />
+    </div>
+  );
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900 flex flex-col">
+    <div className="bg-gray-50 text-gray-900 flex flex-col">
       <Navbar />
 
-      <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 py-10 w-full">
-        <div className="mb-8">
-          <h1 className="text-3xl font-extrabold tracking-tight text-gray-900">
+      <main className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+        <header className="mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight">
             Create a new listing
           </h1>
-          <p className="text-gray-500 mt-1">
-            Add your place's details and photo. Travelers will see it on StayNest right after you publish.
+          <p className="mt-2 text-sm sm:text-base text-gray-500">
+            Add your place’s details and a photo. Travelers will see it right after you publish.
           </p>
-        </div>
+        </header>
 
-        {error && (
-          <div
-            role="alert"
-            className="mb-6 p-3.5 bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl flex items-start justify-between gap-3"
-          >
-            <span className="flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
-              {error}
-            </span>
-            <button
-              type="button"
-              onClick={() => setError(null)}
-              aria-label="Dismiss error"
-              className="text-red-500 hover:text-red-700"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
-          {/* Form */}
-          <form
-            onSubmit={handleSubmit}
-            className="lg:col-span-3 bg-white border border-gray-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-8"
-          >
-            {/* About the place */}
-            <section className="space-y-5">
-              <h2 className="text-lg font-bold text-gray-900">About your place</h2>
-
-              <div>
-                <label htmlFor="title" className={labelClass}>
-                  Title
-                </label>
-                <input
-                  id="title"
-                  name="title"
-                  type="text"
-                  required
-                  placeholder="e.g., Cozy beachfront villa in Goa"
-                  value={formData.title}
-                  onChange={handleChange}
-                  className={inputClass}
-                />
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label htmlFor="description" className="text-sm font-semibold text-gray-800">
-                    Description
-                  </label>
-                  <span className="text-xs text-gray-400">
-                    {formData.description.length}/{MAX_DESC}
-                  </span>
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-6 lg:gap-8 items-start">
+          <form onSubmit={handleSubmit} className={`${cardClass} min-w-0 space-y-6`}>
+            <section>
+              <SectionTitle number="1" title="About your place" hint="Give guests a clear first impression." />
+              <div className="space-y-4">
+                {field("title", "Title", { type: "text", placeholder: "Cozy beachfront villa in Goa" })}
+                <div>
+                  <div className="flex justify-between items-center mb-1.5">
+                    <label htmlFor="description" className="text-sm font-semibold text-gray-800">Description</label>
+                    <span className="text-xs text-gray-500">{formData.description.length}/{MAX_DESC}</span>
+                  </div>
+                  <textarea
+                    id="description"
+                    name="description"
+                    rows="5"
+                    required
+                    placeholder="What makes your space special? Mention amenities and nearby attractions."
+                    value={formData.description}
+                    onChange={handleChange}
+                    className={`${inputClass} resize-none`}
+                  />
                 </div>
-                <textarea
-                  id="description"
-                  name="description"
-                  rows="4"
-                  required
-                  placeholder="What makes your space special? Mention amenities and nearby attractions."
-                  value={formData.description}
-                  onChange={handleChange}
-                  className={`${inputClass} resize-none`}
-                />
               </div>
             </section>
 
-            {/* Photo */}
-            <section className="space-y-3">
-              <h2 className="text-lg font-bold text-gray-900">Cover photo</h2>
-
+            <section className="border-t border-gray-200 pt-6">
+              <SectionTitle number="2" title="Cover photo" hint="A bright, wide photo works best." />
               {!imagePreview ? (
                 <label
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setDragging(true);
-                  }}
+                  onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
                   onDragLeave={() => setDragging(false)}
                   onDrop={handleDrop}
-                  className={`flex flex-col items-center justify-center w-full h-44 border-2 border-dashed rounded-2xl cursor-pointer transition group ${
-                    dragging
-                      ? "border-rose-500 bg-rose-50"
-                      : "border-gray-300 hover:border-rose-400 hover:bg-rose-50/40"
+                  className={`flex flex-col items-center justify-center text-center w-full h-48 sm:h-56 px-4 border-2 border-dashed rounded-xl cursor-pointer transition focus-within:ring-4 focus-within:ring-rose-100 ${
+                    dragging ? "border-rose-500 bg-rose-50" : "border-gray-300 hover:border-rose-400 hover:bg-rose-50/40"
                   }`}
                 >
-                  <ImagePlus className="w-8 h-8 mb-2 text-gray-400 group-hover:text-rose-500 transition" />
-                  <p className="text-sm font-medium text-gray-700">
-                    Click to upload{" "}
-                    <span className="text-gray-400 font-normal">or drag and drop</span>
-                  </p>
-                  <p className="text-xs text-gray-400 mt-1">PNG, JPG or WEBP</p>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleFileChange}
-                    className="sr-only"
-                  />
+                  <ImagePlus className="w-10 h-10 mb-3 text-rose-500" />
+                  <span className="text-sm font-semibold">Upload a photo</span>
+                  <span className="mt-1 text-xs text-gray-500">Tap or drag and drop. PNG, JPG or WEBP</span>
+                  <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files[0])} className="sr-only" />
                 </label>
               ) : (
-                <div className="relative rounded-2xl overflow-hidden border border-gray-200 h-56">
-                  <img
-                    src={imagePreview}
-                    alt="Cover photo preview"
-                    className="w-full h-full object-cover"
-                  />
+                <div className="relative aspect-[16/9] rounded-xl overflow-hidden bg-gray-100">
+                  <img src={imagePreview} alt="Cover photo preview" className="w-full h-full object-cover" />
                   <button
                     type="button"
                     onClick={handleRemoveImage}
                     aria-label="Remove photo"
-                    className="absolute top-3 right-3 bg-gray-900/70 hover:bg-gray-900 text-white p-2 rounded-full backdrop-blur-sm transition"
+                    className="absolute top-3 right-3 p-2.5 rounded-full bg-gray-900/70 hover:bg-gray-900 text-white"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -228,99 +190,50 @@ const NewListing = () => {
               )}
             </section>
 
-            {/* Price and location */}
-            <section className="space-y-5">
-              <h2 className="text-lg font-bold text-gray-900">Price and location</h2>
-
+            <section className="border-t border-gray-200 pt-6">
+              <SectionTitle number="3" title="Price and location" hint="Set your nightly rate and where you are." />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="price" className={labelClass}>
-                    Price per night
-                  </label>
-                  <div className="relative">
-                    <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gray-500 text-sm font-medium">
-                      ₹
-                    </span>
-                    <input
-                      id="price"
-                      name="price"
-                      type="number"
-                      min="1"
-                      required
-                      placeholder="1200"
-                      value={formData.price}
-                      onChange={handleChange}
-                      className={`${inputClass} pl-8`}
-                    />
-                  </div>
+                <div className="sm:col-span-2">
+                  {field("price", "Price per night (₹)", { type: "number", min: "1", inputMode: "numeric", placeholder: "1200" })}
                 </div>
-
-                <div>
-                  <label htmlFor="country" className={labelClass}>
-                    Country
-                  </label>
-                  <input
-                    id="country"
-                    name="country"
-                    type="text"
-                    required
-                    placeholder="India"
-                    value={formData.country}
-                    onChange={handleChange}
-                    className={inputClass}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="location" className={labelClass}>
-                  City or area
-                </label>
-                <input
-                  id="location"
-                  name="location"
-                  type="text"
-                  required
-                  placeholder="e.g., Jodhpur, Rajasthan"
-                  value={formData.location}
-                  onChange={handleChange}
-                  className={inputClass}
-                />
+                {field("location", "City or area", { type: "text", placeholder: "Jodhpur, Rajasthan" })}
+                {field("country", "Country", { type: "text", placeholder: "India" })}
               </div>
             </section>
 
-            <div className="pt-5 flex items-center justify-end gap-3 border-t border-gray-100">
+            {error && (
+              <div role="alert" className="flex items-start gap-2 p-3.5 bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl">
+                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+                <span className="flex-1 min-w-0 break-words">{error}</span>
+                <button type="button" onClick={() => setError(null)} aria-label="Dismiss error">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+
+            <div className="grid grid-cols-[1fr_2fr] sm:flex sm:justify-end gap-3">
               <button
                 type="button"
                 onClick={() => navigate("/")}
-                className="px-5 py-2.5 border border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold rounded-xl text-sm transition"
+                className="h-12 px-6 border border-gray-300 bg-white hover:bg-gray-100 rounded-xl text-sm font-semibold"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={loading}
-                className="px-7 py-2.5 bg-rose-500 hover:bg-rose-600 text-white font-semibold rounded-xl text-sm transition shadow-md shadow-rose-200 disabled:opacity-60 min-w-[140px] flex items-center justify-center gap-2"
+                className="h-12 px-8 bg-rose-500 hover:bg-rose-600 text-white rounded-xl text-sm font-semibold disabled:opacity-60 flex items-center justify-center gap-2"
               >
-                {loading ? (
-                  <>
-                    <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    Publishing…
-                  </>
-                ) : (
-                  "Publish listing"
-                )}
+                {loading && <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />}
+                {loading ? "Publishing…" : "Publish listing"}
               </button>
             </div>
           </form>
 
-          {/* Live preview */}
-          <aside className="lg:col-span-2 lg:sticky lg:top-28">
-            <p className="text-sm font-semibold text-gray-700 mb-3">
-              How your listing will look
-            </p>
+          <aside className="w-full max-w-sm mx-auto lg:max-w-none lg:sticky lg:top-24">
+            <p className="text-sm font-semibold text-gray-700 mb-3">How your listing will look</p>
             <article className="rounded-2xl overflow-hidden border border-gray-200 bg-white shadow-sm">
-              <div className="aspect-[4/3] bg-gray-100 flex items-center justify-center overflow-hidden">
+              <div className="aspect-[4/3] bg-gray-100 flex items-center justify-center">
                 {imagePreview ? (
                   <img src={imagePreview} alt="" className="w-full h-full object-cover" />
                 ) : (
@@ -328,15 +241,15 @@ const NewListing = () => {
                 )}
               </div>
               <div className="p-4">
-                <h3 className="font-semibold text-lg leading-snug text-gray-900 line-clamp-2 min-h-[3.25rem]">
+                <h3 className="font-semibold text-lg leading-snug line-clamp-2 break-words">
                   {formData.title || "Your listing title"}
                 </h3>
                 <p className="mt-1.5 flex items-center gap-1 text-sm text-gray-500">
-                  <MapPin className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                  <MapPin className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">{previewPlace || "City, Country"}</span>
                 </p>
-                <p className="pt-3 text-gray-900 font-bold">
-                  ₹{formData.price ? Number(formData.price).toLocaleString("en-IN") : "0"}{" "}
+                <p className="mt-3 font-bold">
+                  ₹{Number(formData.price || 0).toLocaleString("en-IN")}{" "}
                   <span className="text-sm font-normal text-gray-500">/ night</span>
                 </p>
               </div>
