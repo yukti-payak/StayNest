@@ -1,10 +1,9 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import DatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
 import API from "../api/axios";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import BookingCard from "../components/BookingCard";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import {
@@ -12,10 +11,8 @@ import {
   Star,
   Trash2,
   Edit,
-  Calendar as CalendarIcon,
   MapPin,
   Maximize2,
-  ShieldCheck,
   X,
 } from "lucide-react";
 
@@ -31,8 +28,6 @@ const escapeHtml = (str = "") =>
     "'": "&#39;",
   })[c]);
 
-const inr = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
-
 const ShowListing = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -45,12 +40,6 @@ const ShowListing = () => {
   const [error, setError] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [showGalleryModal, setShowGalleryModal] = useState(false);
-
-  const [checkIn, setCheckIn] = useState(null);
-  const [checkOut, setCheckOut] = useState(null);
-  const [bookedIntervals, setBookedIntervals] = useState([]);
-  const [bookingLoading, setBookingLoading] = useState(false);
-  const [bookingMessage, setBookingMessage] = useState("");
 
   const [rating, setRating] = useState(5);
   const [hoverRating, setHoverRating] = useState(0);
@@ -76,23 +65,6 @@ const ShowListing = () => {
   }, [id]);
 
   useEffect(() => {
-    const fetchBookedDates = async () => {
-      try {
-        const res = await API.get(`/bookings/listing/${id}/booked-dates`);
-        setBookedIntervals(
-          res.data.map((b) => ({
-            start: new Date(b.checkIn),
-            end: new Date(b.checkOut),
-          }))
-        );
-      } catch (err) {
-        console.error("Failed to load booked dates.");
-      }
-    };
-    fetchBookedDates();
-  }, [id]);
-
-  useEffect(() => {
     if (!showGalleryModal) return;
     const onKeyDown = (e) => {
       if (e.key === "Escape") setShowGalleryModal(false);
@@ -105,46 +77,6 @@ const ShowListing = () => {
       document.body.style.overflow = previousOverflow;
     };
   }, [showGalleryModal]);
-
-  const nights =
-    checkIn && checkOut
-      ? Math.ceil((checkOut - checkIn) / (1000 * 60 * 60 * 24))
-      : 0;
-  const basePrice = nights > 0 ? nights * Number(listing?.price || 0) : 0;
-  const serviceFee = nights > 0 ? Math.round(basePrice * 0.08) : 0;
-  const totalPrice = basePrice + serviceFee;
-
-  const handleBooking = async () => {
-    if (!user) {
-      setBookingMessage("Log in to reserve this stay.");
-      return;
-    }
-    if (!checkIn || !checkOut) {
-      setBookingMessage("Choose your check-in and check-out dates.");
-      return;
-    }
-
-    setBookingLoading(true);
-    setBookingMessage("");
-    try {
-      const res = await API.post("/bookings/create-checkout-session", {
-        listingId: listing._id,
-        checkIn,
-        checkOut,
-      });
-      if (res.data?.url) {
-        window.location.href = res.data.url;
-      } else {
-        setBookingMessage("Could not start the payment session. Try again.");
-      }
-    } catch (err) {
-      setBookingMessage(
-        err.response?.data?.message || "Could not start the payment session."
-      );
-    } finally {
-      setBookingLoading(false);
-    }
-  };
 
   useEffect(() => {
     if (!listing || !mapContainerRef.current) return;
@@ -238,7 +170,7 @@ const ShowListing = () => {
         <Navbar />
         <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 animate-pulse">
           <div className="h-8 w-3/4 sm:w-1/2 bg-gray-100 rounded-lg mb-4" />
-          <div className="aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/9] bg-gray-100 rounded-2xl" />
+          <div className="aspect-[4/3] sm:aspect-[16/9] lg:aspect-[16/7] max-h-[520px] bg-gray-100 rounded-xl sm:rounded-2xl" />
         </main>
         <Footer />
       </div>
@@ -289,41 +221,14 @@ const ShowListing = () => {
     .filter((v, i, a) => i === 0 || v.trim().toLowerCase() !== a[0].trim().toLowerCase())
     .join(", ");
 
-  const nextBooked =
-    checkIn && !checkOut
-      ? bookedIntervals.map((b) => b.start).filter((d) => d > checkIn).sort((a, b) => a - b)[0]
-      : undefined;
-
-  const shortDate = (d) =>
-    d ? d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Add date";
-
-  const calendarCss = `
-    .stay-cal.react-datepicker{display:block;width:100%;border:0;font-family:inherit}
-    .stay-cal .react-datepicker__month-container{float:none;width:100%}
-    .stay-cal .react-datepicker__header{background:#fff;border:0;padding:4px 0}
-    .stay-cal .react-datepicker__current-month{font-size:.95rem;line-height:2rem}
-    .stay-cal .react-datepicker__day-names,.stay-cal .react-datepicker__week{display:flex}
-    .stay-cal .react-datepicker__month{margin:0}
-    .stay-cal .react-datepicker__day-name,.stay-cal .react-datepicker__day{flex:1;margin:1px 0;line-height:2.4rem;width:auto}
-    .stay-cal .react-datepicker__day-name{color:#6b7280;font-size:.75rem;line-height:2rem}
-    .stay-cal .react-datepicker__day{border-radius:10px}
-    .stay-cal .react-datepicker__day:hover{background:#ffe4e6}
-    .stay-cal .react-datepicker__day--in-range,.stay-cal .react-datepicker__day--in-selecting-range{background:#ffe4e6;color:#9f1239}
-    .stay-cal .react-datepicker__day--range-start,.stay-cal .react-datepicker__day--range-end,.stay-cal .react-datepicker__day--selected{background:#e11d48;color:#fff}
-    .stay-cal .react-datepicker__day--disabled,.stay-cal .react-datepicker__day--excluded{color:#d1d5db;text-decoration:line-through;background:transparent}
-    .stay-cal .react-datepicker__day--outside-month{visibility:hidden}
-    .stay-cal .react-datepicker__navigation{top:6px}
-  `;
-
   const heading = "text-lg sm:text-xl font-bold text-gray-900";
   const avatar = "shrink-0 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold";
 
   return (
     <div className="min-h-screen bg-white text-gray-900 flex flex-col">
-      <style>{calendarCss}</style>
       <Navbar />
 
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-8 pb-12 sm:pb-16">
         <header className="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div className="min-w-0">
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight break-words">
@@ -361,16 +266,25 @@ const ShowListing = () => {
           type="button"
           onClick={() => setShowGalleryModal(true)}
           aria-label="View photo full screen"
-          className="relative block w-full aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/9] rounded-2xl overflow-hidden bg-gray-100 cursor-zoom-in focus-visible:ring-2 focus-visible:ring-rose-400"
+          className="group relative block w-full aspect-[4/3] sm:aspect-[16/9] lg:aspect-[16/7] max-h-[520px] rounded-xl sm:rounded-2xl overflow-hidden bg-gray-100 shadow-sm cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
         >
-          <img src={imageUrl} alt="" aria-hidden="true" onError={handleImageError} className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-60" />
-          <img src={imageUrl} alt={listing.title} onError={handleImageError} className="absolute inset-0 w-full h-full object-contain" />
-          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold shadow">
-            <Maximize2 className="w-4 h-4" /> View full photo
+          <img
+            src={imageUrl}
+            alt={listing.title}
+            onError={handleImageError}
+            className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/30 to-transparent"
+          />
+          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 bg-white/95 hover:bg-white text-gray-900 border border-black/10 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold shadow-sm backdrop-blur-sm transition-colors">
+            <Maximize2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            <span>View full photo</span>
           </span>
         </button>
 
-        <div className="mt-6 lg:mt-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-8 lg:gap-12 items-start">
+        <div className="mt-6 sm:mt-8 lg:mt-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-8 lg:gap-12 items-start">
           <div className="min-w-0 divide-y divide-gray-200">
             <section className="pb-6 flex items-center gap-4">
               <div className={`${avatar} w-12 h-12 text-lg`}>{ownerName.charAt(0).toUpperCase()}</div>
@@ -382,7 +296,7 @@ const ShowListing = () => {
 
             <section className="py-6">
               <h2 className={`${heading} mb-3`}>About this space</h2>
-              <p className="text-gray-700 leading-7 whitespace-pre-line break-words max-w-prose">{listing.description}</p>
+              <p className="text-gray-700 leading-7 whitespace-pre-line break-words">{listing.description}</p>
             </section>
 
             <section className="py-6">
@@ -464,71 +378,8 @@ const ShowListing = () => {
             </section>
           </div>
 
-          <aside className="order-first lg:order-none w-full max-w-md mx-auto lg:max-w-none lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
-            <div className="border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-lg shadow-gray-200/50">
-              <p className="mb-4">
-                <span className="text-2xl font-bold">{inr(listing.price)}</span>
-                <span className="text-sm text-gray-500"> / night</span>
-              </p>
-
-              <div className="grid grid-cols-2 divide-x divide-gray-300 border border-gray-300 rounded-xl mb-2">
-                {[["Check-in", checkIn], ["Check-out", checkOut]].map(([label, date]) => (
-                  <div key={label} className="px-3 py-2">
-                    <span className="flex items-center gap-1 text-xs text-gray-500">
-                      <CalendarIcon className="w-3.5 h-3.5" /> {label}
-                    </span>
-                    <span className={`text-sm font-semibold ${date ? "" : "text-gray-400"}`}>{shortDate(date)}</span>
-                  </div>
-                ))}
-              </div>
-
-              <DatePicker
-                inline
-                selectsRange
-                selected={checkIn}
-                startDate={checkIn}
-                endDate={checkOut}
-                minDate={new Date()}
-                maxDate={nextBooked}
-                excludeDateIntervals={bookedIntervals}
-                calendarClassName="stay-cal"
-                onChange={([start, end]) => {
-                  setCheckIn(start);
-                  setCheckOut(end && end > start ? end : null);
-                  setBookingMessage("");
-                }}
-              />
-
-              {checkIn && (
-                <button type="button" onClick={() => { setCheckIn(null); setCheckOut(null); }} className="block ml-auto py-2 text-sm font-semibold underline">
-                  Clear dates
-                </button>
-              )}
-
-              {nights > 0 && (
-                <div className="my-3 space-y-2 text-sm text-gray-600 border-t border-gray-200 pt-3">
-                  <div className="flex justify-between gap-3">
-                    <span>{inr(listing.price)} × {nights} {nights === 1 ? "night" : "nights"}</span>
-                    <span>{inr(basePrice)}</span>
-                  </div>
-                  <div className="flex justify-between"><span>Service fee</span><span>{inr(serviceFee)}</span></div>
-                  <div className="flex justify-between font-bold text-base text-gray-900 border-t border-gray-200 pt-2">
-                    <span>Total</span><span>{inr(totalPrice)}</span>
-                  </div>
-                </div>
-              )}
-
-              {bookingMessage && (
-                <p role="alert" className="my-3 p-3 rounded-xl bg-rose-50 text-rose-700 text-sm">{bookingMessage}</p>
-              )}
-
-              <button type="button" onClick={handleBooking} disabled={bookingLoading} className="mt-2 w-full py-3.5 bg-rose-500 hover:bg-rose-600 text-white font-bold rounded-xl disabled:opacity-70">
-                {bookingLoading ? "Processing…" : "Reserve stay"}
-              </button>
-              <p className="mt-3 flex justify-center items-center gap-1.5 text-xs text-gray-500">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" /> You won't be charged yet
-              </p>
-            </div>
+          <aside className="order-first lg:order-none w-full lg:sticky lg:top-24">
+            <BookingCard listing={listing} />
           </aside>
         </div>
       </main>
